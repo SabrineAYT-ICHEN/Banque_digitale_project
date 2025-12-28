@@ -1,0 +1,73 @@
+<div class="operations-container">
+  <div class="page-header">
+    <button class="btn-back" (click)="goBack()">
+      <i class="bi bi-arrow-left"></i>
+      Retour
+    </button>
+  </div>
+
+  <div *ngIf="compteId && compte" class="compte-header-section">
+    <div class="compte-info-card">
+      <div>
+        <h1>
+          <i class="bi bi-arrow-left-right"></i>
+          Opérations Bancaires
+        </h1>
+        <p>N° : {{ compte.id }}</p>
+        <div class="compte-links" *ngIf="compte.clientDTO">
+          <a [routerLink]="['/clients', compte.clientDTO.id]" class="client-link-small">
+            <i class="bi bi-person"></i>
+            {{ compte.clientDTO.nom }}
+          </a>
+        </div>
+      </div>
+      <div class="solde-display">
+        <span class="solde-label">Solde actuel</span>
+        <span class="solde-amount">{{ compte.solde | number:'1.2-2' }} {{ compte.devise || 'DH' }}</span>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="operations-grid" *ngIf="roleService.isEmploye()">
+    <div class="operation-card" (click)="openModal('credit')">
+      <div class="operation-icon credit">
+        <i class="bi bi-plus-circle-fill"></i>
+      </div>
+      <h3>Créditer</h3>
+      <p>Ajouter de l'argent au compte</p>
+    </div>
+
+    <div class="operation-card" (click)="openModal('debit')">
+      <div class="operation-icon debit">
+        <i class="bi bi-dash-circle-fill"></i>
+      </div>
+      <h3>Débiter</h3>
+      <p>Retirer de l'argent du compte</p>
+    </div>
+
+    <div class="operation-card" (click)="openModal('virement')">
+      <div class="operation-icon virement">
+        <i class="bi bi-arrow-left-right"></i>
+      </div>
+      <h3>Virement</h3>
+      <p>Transférer entre comptes</p>
+    </div>
+  </div>
+
+  <div *ngIf="!roleService.isEmploye()" class="empty-state">
+    <i class="bi bi-lock"></i>
+    <p>Vous n'avez pas les permissions nécessaires pour effectuer des opérations bancaires</p>
+    <p class="empty-hint">Seuls les employés et administrateurs peuvent effectuer des opérations</p>
+  </div>
+
+</div>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,37 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed" *ngIf="isAuthenticated()">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="bi bi-bank"></i>
+      </div>
+      <span class="brand-text" *ngIf="!isCollapsed">Banque Digitale</span>
+    </div>
+    <button class="sidebar-toggle" (click)="toggleSidebar()" [title]="isCollapsed ? 'Expand' : 'Collapse'">
+      <i [class]="isCollapsed ? 'bi bi-chevron-right' : 'bi bi-chevron-left'"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <li *ngFor="let item of navItems">
+        <a 
+          *ngIf="!item.adminOnly || roleService.isAdmin()"
+          [routerLink]="item.route" 
+          routerLinkActive="active"
+          class="nav-item"
+          [title]="isCollapsed ? item.label : ''">
+          <i [class]="item.icon"></i>
+          <span *ngIf="!isCollapsed">{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer" *ngIf="!isCollapsed">
+    <div class="footer-info">
+      <i class="bi bi-shield-check"></i>
+      <span>Banking Secure</span>
+    </div>
+  </div>
+</aside>
+

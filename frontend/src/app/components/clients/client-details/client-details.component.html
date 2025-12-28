@@ -1,0 +1,154 @@
+<div class="client-details-container">
+  <div class="page-header">
+    <div>
+      <button class="btn-back" (click)="goBack()">
+        <i class="bi bi-arrow-left"></i>
+        Retour à la liste
+      </button>
+      <h1>
+        <i class="bi bi-person-circle"></i>
+        Détails du Client
+      </h1>
+    </div>
+    <div class="header-actions" *ngIf="roleService.isEmploye()">
+      <button class="btn-edit-client" (click)="editClient()" *ngIf="clientId">
+        <i class="bi bi-pencil"></i>
+        Modifier
+      </button>
+      <button class="btn-secondary" (click)="openAddCompte('courant')">
+        <i class="bi bi-plus-circle"></i>
+        Compte Courant
+      </button>
+      <button class="btn-primary" (click)="openAddCompte('epargne')">
+        <i class="bi bi-plus-circle"></i>
+        Compte Épargne
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <i class="bi bi-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle"></i>
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des données...</p>
+  </div>
+
+  <div *ngIf="!isLoading && client" class="client-info-section">
+    <div class="client-card">
+      <div class="client-header">
+        <div class="client-avatar">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <div class="client-info">
+          <h2>{{ client.nom }}</h2>
+          <p class="client-email">
+            <i class="bi bi-envelope"></i>
+            {{ client.email }}
+          </p>
+          <p class="client-id">
+            Nº : {{ client.id }}
+          </p>
+        </div>
+      </div>
+      <div class="client-stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ comptes.length }}</span>
+          <span class="stat-label">Comptes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ getTotalSolde() | number:'1.2-2' }} DH</span>
+          <span class="stat-label">Solde Total</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading" class="comptes-section">
+    <div class="section-header">
+      <h2>
+        <i class="bi bi-bank"></i>
+        Comptes Bancaires ({{ comptes.length }})
+      </h2>
+    </div>
+
+    <div *ngIf="comptes.length === 0" class="empty-state">
+      <i class="bi bi-bank"></i>
+      <p>Aucun compte pour ce client</p>
+      <p class="empty-hint">Cliquez sur "Compte Courant" ou "Compte Épargne" pour créer un compte</p>
+    </div>
+
+    <div *ngIf="comptes.length > 0" class="comptes-grid">
+      <div *ngFor="let compte of comptes" class="compte-card">
+        <div class="compte-header">
+          <div class="compte-info">
+            <span [class]="'badge ' + getTypeClass(compte.type, compte)">
+              {{ getTypeLabel(compte.type, compte) }}
+            </span>
+            <h3>N° : {{ compte.id }}</h3>
+          </div>
+          <div class="compte-solde">
+            <span class="solde-label">Solde</span>
+            <span class="solde-amount">{{ compte.solde | number:'1.2-2' }} {{ compte.devise || 'DH' }}</span>
+          </div>
+        </div>
+        <div class="compte-body">
+          <div class="compte-detail">
+            <i class="bi bi-bank"></i>
+            <div>
+              <span class="detail-label">Type de compte</span>
+              <span class="detail-value">{{ getCompteType(compte) }}</span>
+            </div>
+          </div>
+          <div class="compte-detail" *ngIf="compte.decouvert !== undefined && compte.decouvert !== null">
+            <i class="bi bi-wallet2"></i>
+            <div>
+              <span class="detail-label">Découvert autorisé</span>
+              <span class="detail-value">{{ compte.decouvert | number:'1.2-2' }} {{ compte.devise || 'DH' }}</span>
+            </div>
+          </div>
+          <div class="compte-detail" *ngIf="compte.tauxInteret !== undefined && compte.tauxInteret !== null">
+            <i class="bi bi-percent"></i>
+            <div>
+              <span class="detail-label">Taux d'intérêt</span>
+              <span class="detail-value">{{ compte.tauxInteret }}%</span>
+            </div>
+          </div>
+          <div class="compte-detail" *ngIf="compte.dateCreation">
+            <i class="bi bi-calendar"></i>
+            <div>
+              <span class="detail-label">Date de création</span>
+              <span class="detail-value">{{ compte.dateCreation | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="compte-footer">
+          <button class="btn-link" (click)="goToOperations(compte.id!.toString())">
+            <i class="bi bi-arrow-left-right"></i>
+            Opérations
+          </button>
+          <button class="btn-link" (click)="goToHistorique(compte.id!.toString())">
+            <i class="bi bi-clock-history"></i>
+            Historique
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,98 @@
+<div class="historique-container">
+  <div class="page-header">
+    <div>
+      <button class="btn-back" (click)="goBack()">
+        <i class="bi bi-arrow-left"></i>
+        Retour
+      </button>
+      <h1>
+        <i class="bi bi-clock-history"></i>
+        Historique des Opérations
+      </h1>
+      <p *ngIf="historique">N° : {{ historique.id }} - Solde: {{ historique.solde | number:'1.2-2' }} DH</p>
+      <div class="compte-links" *ngIf="compte && compte.clientDTO">
+        <a [routerLink]="['/clients', compte.clientDTO.id]" class="client-link-small">
+          <i class="bi bi-person"></i>
+          {{ compte.clientDTO.nom }}
+        </a>
+        <a [routerLink]="['/operations', compteId]" class="operation-link-small">
+          <i class="bi bi-arrow-left-right"></i>
+          Opérations
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <i class="bi bi-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement de l'historique...</p>
+  </div>
+
+  <div *ngIf="!isLoading && historique && historique.operationsDTOS.length === 0" class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p>Aucune opération trouvée</p>
+  </div>
+
+  <div *ngIf="!isLoading && historique && historique.operationsDTOS.length > 0" class="historique-content">
+    <div class="operations-list">
+      <div *ngFor="let operation of historique.operationsDTOS" class="operation-item" [class]="getOperationClass(operation.type)">
+        <div class="operation-icon">
+          <i [class]="'bi ' + getOperationIcon(operation.type)"></i>
+        </div>
+        <div class="operation-details">
+          <div class="operation-header">
+            <span class="operation-type">{{ operation.type }}</span>
+            <span class="operation-amount" [class]="operation.type === 'CREDIT' ? 'credit' : 'debit'">
+              {{ operation.type === 'CREDIT' ? '+' : '-' }}{{ operation.montant | number:'1.2-2' }} DH
+            </span>
+          </div>
+          <div class="operation-date">
+            <i class="bi bi-calendar"></i>
+            {{ operation.dateOp | date:'dd/MM/yyyy à HH:mm' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="historique && historique.totalPages > 1" class="pagination">
+      <button 
+        class="btn-pagination" 
+        [disabled]="currentPage === 0"
+        (click)="previousPage()"
+      >
+        <i class="bi bi-chevron-left"></i>
+        Précédent
+      </button>
+      
+      <div class="pagination-info">
+        Page {{ currentPage + 1 }} sur {{ historique.totalPages }}
+      </div>
+
+      <button 
+        class="btn-pagination"
+        [disabled]="currentPage >= historique.totalPages - 1"
+        (click)="nextPage()"
+      >
+        Suivant
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,239 @@
+<div class="comptes-container">
+  <div class="page-header">
+    <div>
+      <h1>
+        <i class="bi bi-bank"></i>
+        Gestion des Comptes Bancaires
+      </h1>
+      <p>Gérez les comptes de vos clients</p>
+    </div>
+    <div class="header-actions-wrapper">
+      <div class="header-actions" *ngIf="roleService.isEmploye()">
+        <button class="btn-secondary" (click)="openAddModal('courant')">
+          <i class="bi bi-plus-circle"></i>
+          Compte Courant
+        </button>
+        <button class="btn-primary" (click)="openAddModal('epargne')">
+          <i class="bi bi-plus-circle"></i>
+          Compte Épargne
+        </button>
+        <button class="btn-secondary" (click)="exportToCSV()" title="Exporter en CSV">
+          <i class="bi bi-download"></i>
+          Exporter CSV
+        </button>
+      </div>
+      <div class="view-toggle">
+        <button 
+          class="btn-view-toggle" 
+          [class.active]="viewMode === 'cards'"
+          (click)="viewMode = 'cards'"
+          title="Vue cartes">
+          <i class="bi bi-grid-3x3-gap"></i>
+        </button>
+        <button 
+          class="btn-view-toggle" 
+          [class.active]="viewMode === 'list'"
+          (click)="viewMode = 'list'"
+          title="Vue liste">
+          <i class="bi bi-list-ul"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle"></i>
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <i class="bi bi-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <div class="search-bar">
+    <i class="bi bi-search"></i>
+    <input
+      type="text"
+      placeholder="Rechercher un compte (ID, client, type)..."
+      [(ngModel)]="searchTerm"
+      (input)="searchComptes()"
+      class="search-input"
+    />
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des comptes...</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredComptes.length === 0" class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p>Aucun compte trouvé</p>
+  </div>
+
+  <!-- Vue Cartes -->
+  <div *ngIf="!isLoading && filteredComptes.length > 0 && viewMode === 'cards'" class="cards-grid">
+    <div *ngFor="let compte of filteredComptes" class="compte-card">
+      <div class="compte-header">
+        <div class="compte-info">
+          <span [class]="'badge ' + getTypeClass(compte.type)">
+            {{ getTypeLabel(compte.type) }}
+          </span>
+          <span [class]="'badge ' + getStatutClass(compte.statut)">
+            {{ getStatutLabel(compte.statut) }}
+          </span>
+          <h3>N° : {{ compte.id }}</h3>
+        </div>
+        <div class="compte-solde">
+          <span class="solde-label">Solde</span>
+          <span class="solde-amount">{{ compte.solde | number:'1.2-2' }} {{ compte.devise || 'DH' }}</span>
+        </div>
+      </div>
+      <div class="compte-body">
+        <div class="compte-detail">
+          <i class="bi bi-person"></i>
+          <div>
+            <span class="detail-label">Client</span>
+            <span class="detail-value">
+              <a [routerLink]="['/clients', compte.clientDTO?.id]" class="client-link">
+                {{ compte.clientDTO?.nom || 'N/A' }}
+              </a>
+            </span>
+          </div>
+        </div>
+        <div class="compte-detail">
+          <i class="bi bi-envelope"></i>
+          <div>
+            <span class="detail-label">Email</span>
+            <span class="detail-value">{{ compte.clientDTO?.email || 'N/A' }}</span>
+          </div>
+        </div>
+        <div class="compte-detail" *ngIf="compte.decouvert !== undefined && compte.decouvert !== null">
+          <i class="bi bi-wallet2"></i>
+          <div>
+            <span class="detail-label">Découvert autorisé</span>
+            <span class="detail-value">{{ compte.decouvert | number:'1.2-2' }} {{ compte.devise || 'DH' }}</span>
+          </div>
+        </div>
+        <div class="compte-detail" *ngIf="compte.tauxInteret !== undefined && compte.tauxInteret !== null">
+          <i class="bi bi-percent"></i>
+          <div>
+            <span class="detail-label">Taux d'intérêt</span>
+            <span class="detail-value">{{ compte.tauxInteret }}%</span>
+          </div>
+        </div>
+        <div class="compte-detail" *ngIf="compte.dateCreation">
+          <i class="bi bi-calendar"></i>
+          <div>
+            <span class="detail-label">Date de création</span>
+            <span class="detail-value">{{ compte.dateCreation | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="compte-actions" *ngIf="roleService.isEmploye()">
+        <button 
+          *ngIf="!compte.statut || compte.statut === 'CREATED' || compte.statut === 'SUSPENDED'"
+          class="btn-action btn-activer"
+          (click)="activerCompte(compte.id!)"
+          [disabled]="isLoading">
+          <i class="bi bi-check-circle"></i>
+          Activer
+        </button>
+        <button 
+          *ngIf="roleService.isAdmin() && compte.statut === 'ACTIVATED'"
+          class="btn-action btn-suspendre"
+          (click)="suspendreCompte(compte.id!)"
+          [disabled]="isLoading">
+          <i class="bi bi-pause-circle"></i>
+          Suspendre
+        </button>
+      </div>
+      <div class="compte-footer">
+        <a [routerLink]="['/operations', compte.id]" class="btn-link">
+          <i class="bi bi-arrow-left-right"></i>
+          Opérations
+        </a>
+        <a [routerLink]="['/historique', compte.id]" class="btn-link">
+          <i class="bi bi-clock-history"></i>
+          Historique
+        </a>
+        <a [routerLink]="['/clients', compte.clientDTO?.id]" class="btn-link" *ngIf="compte.clientDTO?.id">
+          <i class="bi bi-person"></i>
+          Client
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vue Liste -->
+  <div *ngIf="!isLoading && filteredComptes.length > 0 && viewMode === 'list'" class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Type</th>
+          <th>Client</th>
+          <th>Email</th>
+          <th>Solde</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let compte of filteredComptes">
+          <td>{{ compte.id }}</td>
+          <td>
+            <span [class]="'badge ' + getTypeClass(compte.type)">
+              {{ getTypeLabel(compte.type) }}
+            </span>
+          </td>
+          <td>
+            <a [routerLink]="['/clients', compte.clientDTO?.id]" class="client-link" *ngIf="compte.clientDTO?.id">
+              {{ compte.clientDTO?.nom || 'N/A' }}
+            </a>
+            <span *ngIf="!compte.clientDTO?.id">N/A</span>
+          </td>
+          <td>{{ compte.clientDTO?.email || 'N/A' }}</td>
+          <td class="solde-cell">
+            <strong>{{ compte.solde | number:'1.2-2' }} {{ compte.devise || 'DH' }}</strong>
+          </td>
+          <td>
+            <span [class]="'badge ' + getStatutClass(compte.statut)">
+              {{ getStatutLabel(compte.statut) }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <a [routerLink]="['/operations', compte.id]" class="btn-icon btn-view" title="Opérations">
+              <i class="bi bi-arrow-left-right"></i>
+            </a>
+            <a [routerLink]="['/historique', compte.id]" class="btn-icon btn-view" title="Historique">
+              <i class="bi bi-clock-history"></i>
+            </a>
+            <button 
+              *ngIf="roleService.isEmploye() && (!compte.statut || compte.statut === 'CREATED' || compte.statut === 'SUSPENDED')"
+              class="btn-icon btn-edit" 
+              (click)="activerCompte(compte.id!)" 
+              title="Activer"
+              [disabled]="isLoading">
+              <i class="bi bi-check-circle"></i>
+            </button>
+            <button 
+              *ngIf="roleService.isAdmin() && compte.statut === 'ACTIVATED'"
+              class="btn-icon btn-toggle" 
+              (click)="suspendreCompte(compte.id!)" 
+              title="Suspendre"
+              [disabled]="isLoading">
+              <i class="bi bi-pause-circle"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+
+
+

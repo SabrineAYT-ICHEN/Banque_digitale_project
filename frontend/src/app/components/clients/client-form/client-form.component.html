@@ -1,0 +1,87 @@
+<div class="form-container">
+  <div class="form-header">
+    <h1>
+      <i class="bi bi-person"></i>
+      {{ isEditMode ? 'Modifier le Client' : 'Nouveau Client' }}
+    </h1>
+    <button class="btn-back" (click)="cancel()">
+      <i class="bi bi-arrow-left"></i>
+      Retour
+    </button>
+  </div>
+
+  <div class="form-card">
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+
+    <form #clientFormRef="ngForm" (ngSubmit)="saveClient(clientFormRef)" *ngIf="!isLoading">
+      <div class="form-group">
+        <label for="nom">Nom *</label>
+        <input
+          type="text"
+          id="nom"
+          [(ngModel)]="clientForm.nom"
+          name="nom"
+          #nomRef="ngModel"
+          class="form-control"
+          [class.is-invalid]="nomRef.invalid && nomRef.touched"
+          required
+          minlength="2"
+          placeholder="Nom du client"
+        />
+        <div *ngIf="nomRef.invalid && nomRef.touched" class="invalid-feedback">
+          <div *ngIf="nomRef.errors?.['required']">Le nom est requis</div>
+          <div *ngIf="nomRef.errors?.['minlength']">Le nom doit contenir au moins 2 caractères</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          [(ngModel)]="clientForm.email"
+          name="email"
+          #emailRef="ngModel"
+          class="form-control"
+          [class.is-invalid]="(emailRef.invalid && emailRef.touched) || (emailRef.dirty && !isValidEmail(clientForm.email))"
+          required
+          email
+          pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+          placeholder="email@example.com"
+        />
+        <div *ngIf="(emailRef.invalid && emailRef.touched) || (emailRef.dirty && !isValidEmail(clientForm.email))" class="invalid-feedback">
+          <div *ngIf="emailRef.errors?.['required']">L'email est requis</div>
+          <div *ngIf="emailRef.errors?.['email'] || emailRef.errors?.['pattern'] || (!isValidEmail(clientForm.email) && clientForm.email)">Veuillez entrer une adresse email valide (exemple: nom&#64;domaine.com)</div>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="isLoading">
+          Annuler
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="isLoading || clientFormRef.invalid">
+          <span *ngIf="isLoading" class="spinner-small"></span>
+          {{ isEditMode ? 'Modifier' : 'Créer' }}
+        </button>
+      </div>
+    </form>
+
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+

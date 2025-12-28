@@ -1,0 +1,224 @@
+.operations-container {
+  padding: 2rem;
+  min-height: calc(100vh - 80px);
+  margin-left: 260px;
+  margin-top: 80px;
+  background-color: var(--bg-secondary);
+  transition: margin-left 0.2s ease;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.btn-back {
+  padding: 0.625rem 1.25rem;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.btn-back:hover {
+  background-color: var(--bg-tertiary);
+}
+
+.compte-header-section {
+  margin-bottom: 2rem;
+}
+
+.compte-info-card {
+  background-color: var(--bg-primary);
+  border-radius: var(--border-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.compte-info-card h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.compte-info-card h1 i {
+  color: var(--primary-color);
+}
+
+.compte-info-card p {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.client-link-small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-color);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.client-link-small:hover {
+  text-decoration: underline;
+}
+
+.solde-display {
+  text-align: right;
+}
+
+.solde-label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.solde-amount {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.operations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.operation-card {
+  background-color: var(--bg-primary);
+  border-radius: var(--border-radius-lg);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  transition: var(--transition);
+  cursor: pointer;
+  text-align: center;
+}
+
+.operation-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.operation-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--border-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+
+.operation-icon.credit {
+  background-color: rgba(16, 185, 129, 0.1);
+}
+
+.operation-icon.credit i {
+  color: var(--success-color);
+}
+
+.operation-icon.debit {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.operation-icon.debit i {
+  color: var(--error-color);
+}
+
+.operation-icon.virement {
+  background-color: rgba(79, 70, 229, 0.1);
+}
+
+.operation-icon.virement i {
+  color: var(--primary-color);
+}
+
+.operation-icon i {
+  font-size: 2rem;
+}
+
+.operation-card h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem 0;
+}
+
+.operation-card p {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background-color: var(--bg-primary);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+}
+
+.empty-state i {
+  font-size: 3rem;
+  color: var(--text-light);
+  margin-bottom: 1rem;
+}
+
+.empty-state p {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 1024px) {
+  .operations-container {
+    margin-left: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  .operations-container {
+    margin-left: 0;
+    padding: 1rem;
+  }
+
+  .operations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compte-info-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .solde-display {
+    text-align: center;
+  }
+}
+

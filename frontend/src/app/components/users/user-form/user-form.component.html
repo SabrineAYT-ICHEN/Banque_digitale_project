@@ -1,0 +1,180 @@
+<div class="user-form-container">
+  <div class="user-form-card">
+    <div class="user-form-header">
+      <i class="bi bi-person-plus"></i>
+      <h1>{{ isEditMode ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur' }}</h1>
+      <p>{{ isEditMode ? 'Modifiez les informations de l\'utilisateur' : 'Créez un nouveau compte utilisateur' }}</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="success-message">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+
+    <form #userFormRef="ngForm" (ngSubmit)="saveUser(userFormRef)" *ngIf="!isLoading" class="user-form">
+      <div class="form-group">
+        <label for="username">Nom d'utilisateur *</label>
+        <div class="input-wrapper">
+          <i class="bi bi-person"></i>
+          <input
+            type="text"
+            id="username"
+            [(ngModel)]="userForm.username"
+            name="username"
+            #usernameRef="ngModel"
+            class="form-control"
+            [class.is-invalid]="usernameRef.invalid && usernameRef.touched"
+            required
+            minlength="3"
+            maxlength="50"
+            placeholder="Nom d'utilisateur (3-50 caractères)"
+          />
+        </div>
+        <div *ngIf="usernameRef.invalid && usernameRef.touched" class="invalid-feedback">
+          <div *ngIf="usernameRef.errors?.['required']">Le nom d'utilisateur est requis</div>
+          <div *ngIf="usernameRef.errors?.['minlength']">Le nom d'utilisateur doit contenir au moins 3 caractères</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <div class="input-wrapper">
+          <i class="bi bi-envelope"></i>
+          <input
+            type="email"
+            id="email"
+            [(ngModel)]="userForm.email"
+            name="email"
+            #emailRef="ngModel"
+            class="form-control"
+            [class.is-invalid]="(emailRef.invalid && emailRef.touched) || (emailRef.dirty && !isValidEmail(userForm.email))"
+            required
+            email
+            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+            placeholder="email@example.com"
+          />
+        </div>
+        <div *ngIf="(emailRef.invalid && emailRef.touched) || (emailRef.dirty && !isValidEmail(userForm.email))" class="invalid-feedback">
+          <div *ngIf="emailRef.errors?.['required']">L'email est requis</div>
+          <div *ngIf="emailRef.errors?.['email'] || emailRef.errors?.['pattern'] || (!isValidEmail(userForm.email) && userForm.email)">Veuillez entrer une adresse email valide</div>
+        </div>
+      </div>
+
+      <div *ngIf="!isEditMode" class="form-group">
+        <label for="password">Mot de passe *</label>
+        <div class="input-wrapper">
+          <i class="bi bi-lock"></i>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            [(ngModel)]="password"
+            name="password"
+            #passwordRef="ngModel"
+            class="form-control"
+            [class.is-invalid]="passwordRef.invalid && passwordRef.touched"
+            required
+            minlength="6"
+            placeholder="Mot de passe (min. 6 caractères)"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility('password')"
+            tabindex="-1"
+          >
+            <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+          </button>
+        </div>
+        <div *ngIf="passwordRef.invalid && passwordRef.touched" class="invalid-feedback">
+          <div *ngIf="passwordRef.errors?.['required']">Le mot de passe est requis</div>
+          <div *ngIf="passwordRef.errors?.['minlength']">Le mot de passe doit contenir au moins 6 caractères</div>
+        </div>
+      </div>
+
+      <div *ngIf="!isEditMode" class="form-group">
+        <label for="confirmPassword">Confirmer le mot de passe *</label>
+        <div class="input-wrapper">
+          <i class="bi bi-lock-fill"></i>
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            #confirmPasswordRef="ngModel"
+            class="form-control"
+            [class.is-invalid]="(confirmPasswordRef.invalid && confirmPasswordRef.touched) || (confirmPasswordRef.dirty && password !== confirmPassword)"
+            required
+            minlength="6"
+            placeholder="Confirmez le mot de passe"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility('confirm')"
+            tabindex="-1"
+          >
+            <i [class]="showConfirmPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+          </button>
+        </div>
+        <div *ngIf="(confirmPasswordRef.invalid && confirmPasswordRef.touched) || (confirmPasswordRef.dirty && password !== confirmPassword)" class="invalid-feedback">
+          <div *ngIf="confirmPasswordRef.errors?.['required']">La confirmation du mot de passe est requise</div>
+          <div *ngIf="password !== confirmPassword && confirmPassword">Les mots de passe ne correspondent pas</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Rôle *</label>
+        <div class="roles-container">
+          <div *ngFor="let role of availableRoles" class="role-radio">
+            <input
+              type="radio"
+              [id]="'role-' + role"
+              name="userRole"
+              [value]="role"
+              [checked]="hasRole(role)"
+              (change)="selectRole(role)"
+            />
+            <label [for]="'role-' + role" class="role-label">
+              <span class="role-badge" [class]="'badge-' + role.toLowerCase()">{{ role }}</span>
+            </label>
+          </div>
+        </div>
+        <small class="form-text">Sélectionnez un rôle pour l'utilisateur (ADMIN ou EMPLOYE)</small>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="cancel()"
+          [disabled]="isLoading"
+        >
+          Annuler
+        </button>
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="isLoading || userFormRef.invalid || (!isEditMode && (!password || password !== confirmPassword)) || (!userForm.roles || userForm.roles.length !== 1)"
+        >
+          <span *ngIf="!isLoading">{{ isEditMode ? 'Modifier' : 'Créer' }}</span>
+          <span *ngIf="isLoading">
+            <span class="spinner"></span>
+            {{ isEditMode ? 'Modification...' : 'Création...' }}
+          </span>
+        </button>
+      </div>
+    </form>
+
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+  </div>
+</div>
+
+

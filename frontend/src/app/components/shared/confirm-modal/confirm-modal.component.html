@@ -1,0 +1,37 @@
+<div class="modal-overlay" *ngIf="show" (click)="onBackdropClick()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-icon" [class.icon-danger]="type === 'danger'" 
+           [class.icon-warning]="type === 'warning'" 
+           [class.icon-info]="type === 'info'">
+        <i class="bi" 
+           [class.bi-exclamation-triangle-fill]="type === 'warning' || type === 'danger'"
+           [class.bi-info-circle-fill]="type === 'info'">
+        </i>
+      </div>
+      <h3 class="modal-title">{{ title }}</h3>
+      <button class="modal-close" (click)="onCancel()" type="button">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body">
+      <p class="modal-message">{{ message }}</p>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="onCancel()" type="button">
+        {{ cancelText }}
+      </button>
+      <button class="btn-confirm" 
+              [class.btn-danger]="type === 'danger'"
+              [class.btn-warning]="type === 'warning'"
+              [class.btn-info]="type === 'info'"
+              (click)="onConfirm()" 
+              type="button">
+        {{ confirmText }}
+      </button>
+    </div>
+  </div>
+</div>
+

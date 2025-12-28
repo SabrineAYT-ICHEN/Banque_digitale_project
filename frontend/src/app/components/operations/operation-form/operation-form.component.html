@@ -1,0 +1,100 @@
+<div class="form-container">
+  <div class="form-wrapper">
+    <div class="form-header">
+      <button class="btn-back" (click)="cancel()">
+        <i class="bi bi-arrow-left"></i>
+        Retour
+      </button>
+      <h1>
+        <i class="bi bi-arrow-left-right"></i>
+        {{ getOperationTitle() }}
+      </h1>
+    </div>
+
+    <div class="content-layout" [class.virement-layout]="operationType === 'virement'">
+      <!-- Informations du compte (gauche) -->
+      <div *ngIf="compte && operationType !== 'virement'" class="compte-info-card">
+        <div class="compte-info">
+          <span class="info-label">Compte</span>
+          <span class="info-value">N° : {{ compte.id }}</span>
+        </div>
+        <div class="compte-info">
+          <span class="info-label">Solde actuel</span>
+          <span class="info-value">{{ compte.solde | number:'1.2-2' }} {{ compte.devise || 'DH' }}</span>
+        </div>
+      </div>
+
+      <!-- Formulaire (droite) -->
+      <div class="form-card">
+        <form #operationFormRef="ngForm" (ngSubmit)="executeOperation(operationFormRef)" *ngIf="!isLoading">
+          <!-- Pour le virement, afficher les informations du compte source -->
+          <div *ngIf="operationType === 'virement' && compte" class="compte-source-info">
+            <label>Compte Source *</label>
+            <div class="compte-source-display">
+              <span class="compte-source-text">
+                N° : {{ compte.id }} - {{ compte.clientDTO?.nom || 'N/A' }} ({{ compte.solde | number:'1.2-2' }} {{ compte.devise || 'DH' }})
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group" *ngIf="operationType === 'virement'">
+            <label for="idCompteDestination">Compte Destination *</label>
+            <select
+              id="idCompteDestination"
+              [(ngModel)]="operationForm.idCompteDestination"
+              name="idCompteDestination"
+              class="form-control"
+              required
+            >
+              <option value="">Sélectionner le compte destination</option>
+              <option *ngFor="let c of comptes" [value]="c.id">
+                N° : {{ c.id }} - {{ c.clientDTO?.nom }} ({{ c.solde | number:'1.2-2' }} {{ c.devise || 'DH' }})
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="montant">Montant (DH) *</label>
+            <input
+              type="number"
+              id="montant"
+              [(ngModel)]="operationForm.montant"
+              name="montant"
+              class="form-control"
+              required
+              min="0.01"
+              step="0.01"
+              placeholder="0.00"
+            />
+          </div>
+
+          <div class="form-footer">
+            <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="isLoading">
+              Annuler
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="isLoading || operationFormRef.invalid">
+              <span *ngIf="isLoading" class="spinner-small"></span>
+              {{ operationType === 'credit' ? 'Créditer' : 
+                 operationType === 'debit' ? 'Débiter' : 
+                 'Transférer' }}
+            </button>
+          </div>
+        </form>
+
+        <div *ngIf="isLoading" class="loading-container">
+          <div class="spinner"></div>
+          <p>Chargement...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+

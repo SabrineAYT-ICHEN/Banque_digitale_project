@@ -1,0 +1,110 @@
+<div class="form-container">
+  <div class="form-header">
+    <h1>
+      <i class="bi bi-bank"></i>
+      Nouveau {{ compteType === 'courant' ? 'Compte Courant' : 'Compte Épargne' }}
+    </h1>
+    <button class="btn-back" (click)="cancel()">
+      <i class="bi bi-arrow-left"></i>
+      Retour
+    </button>
+  </div>
+
+  <div class="form-card">
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <i class="bi bi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success">
+      <i class="bi bi-check-circle"></i>
+      {{ successMessage }}
+    </div>
+
+    <form #compteFormRef="ngForm" (ngSubmit)="saveCompte(compteFormRef)" *ngIf="!isLoading">
+      <div class="form-group">
+        <label for="idClient">Client *</label>
+        <select
+          id="idClient"
+          [(ngModel)]="compteForm.idClient"
+          name="idClient"
+          class="form-control"
+          [disabled]="compteForm.idClient !== null"
+          required
+        >
+          <option value="">Sélectionner un client</option>
+          <option *ngFor="let client of clients" [value]="client.id">
+            {{ client.nom }} - {{ client.email }}
+          </option>
+        </select>
+        <small *ngIf="compteForm.idClient !== null" class="form-hint">
+          Client pré-sélectionné depuis la page de détails
+        </small>
+      </div>
+      <div class="form-group">
+        <label for="soldeInitial">Solde Initial *</label>
+        <input
+          type="number"
+          id="soldeInitial"
+          [(ngModel)]="compteForm.soldeInitial"
+          name="soldeInitial"
+          class="form-control"
+          required
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+        />
+      </div>
+      <div class="form-group" *ngIf="compteType === 'courant'">
+        <label for="decouvert">Découvert Autorisé *</label>
+        <input
+          type="number"
+          id="decouvert"
+          [(ngModel)]="compteForm.decouvert"
+          name="decouvert"
+          class="form-control"
+          required
+          min="0"
+          step="0.01"
+          placeholder="1000.00"
+        />
+      </div>
+      <div class="form-group" *ngIf="compteType === 'epargne'">
+        <label for="tauxInteret">Taux d'Intérêt (%) *</label>
+        <input
+          type="number"
+          id="tauxInteret"
+          [(ngModel)]="compteForm.tauxInteret"
+          name="tauxInteret"
+          class="form-control"
+          required
+          min="0"
+          max="100"
+          step="0.1"
+          placeholder="2.5"
+        />
+      </div>
+      <div class="form-footer">
+        <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="isLoading">
+          Annuler
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="isLoading || compteFormRef.invalid">
+          <span *ngIf="isLoading" class="spinner-small"></span>
+          Créer
+        </button>
+      </div>
+    </form>
+
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner"></div>
+      <p>Chargement...</p>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+

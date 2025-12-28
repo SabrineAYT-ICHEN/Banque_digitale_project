@@ -1,0 +1,103 @@
+<div class="clients-container">
+  <div class="page-header">
+    <div>
+      <h1>
+        <i class="bi bi-people-fill"></i>
+        Gestion des Clients
+      </h1>
+      <p>Gérez vos clients bancaires</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="exportToCSV()" title="Exporter en CSV">
+        <i class="bi bi-download"></i>
+        Exporter CSV
+      </button>
+      <button class="btn-primary" (click)="openAddModal()" *ngIf="roleService.isEmploye()">
+        <i class="bi bi-person-plus"></i>
+        Nouveau Client
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="bi bi-check-circle"></i>
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <i class="bi bi-exclamation-circle"></i>
+    {{ errorMessage }}
+  </div>
+
+  <div class="search-bar">
+    <i class="bi bi-search"></i>
+    <input
+      type="text"
+      placeholder="Rechercher un client (nom, email)..."
+      [(ngModel)]="searchTerm"
+      (input)="searchClients()"
+      class="search-input"
+    />
+  </div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Chargement des clients...</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredClients.length === 0" class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p>Aucun client trouvé</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredClients.length > 0" class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Comptes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let client of filteredClients">
+          <td>{{ client.id }}</td>
+          <td>{{ client.nom }}</td>
+          <td>{{ client.email }}</td>
+          <td class="comptes-cell">
+            <button 
+              class="comptes-link" 
+              (click)="viewClientComptes(client.id)"
+              [title]="getComptesCount(client.id) + ' compte(s)'"
+            >
+              <i class="bi bi-bank"></i>
+              {{ getComptesCount(client.id) }} compte(s)
+            </button>
+          </td>
+          <td class="actions-cell">
+            <button class="btn-icon btn-view" (click)="viewClientDetails(client.id!)" title="Voir les détails">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn-icon btn-edit" (click)="openEditModal(client)" title="Modifier" *ngIf="roleService.isEmploye()">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button *ngIf="roleService.isAdmin()" class="btn-icon btn-delete" (click)="deleteClient(client.id!)" title="Supprimer">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+
+
+
+
+
+
+
